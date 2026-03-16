@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Es-tu prêt(e) pour Le Grand Rendez-Vous ? · Les Cœurs Solitaires</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,400&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --violet: #9B59B6;
+  --violet-deep: #7B3FA0;
+  --violet-dark: #5C2D91;
+  --fuchsia: #E91E8C;
+  --fuchsia-light: #FF6BB5;
+  --turquoise: #00BCD4;
+  --cream: #FFF8F5;
+  --white: #FAFAFA;
+  --noir: #1A1A1A;
+  --muted: #8A7A8A;
+  --border: rgba(155,89,182,0.18);
+  --card: rgba(255,255,255,0.96);
+}
+* { margin:0; padding:0; box-sizing:border-box; }
+body {
+  font-family: 'Jost', sans-serif;
+  background: var(--cream);
+  color: var(--noir);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+body::before {
+  content:'';
+  position:fixed; inset:0; z-index:0;
+  background:
+    radial-gradient(ellipse at 15% 20%, rgba(155,89,182,0.08) 0%, transparent 55%),
+    radial-gradient(ellipse at 85% 75%, rgba(0,188,212,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 60% 10%, rgba(233,30,140,0.05) 0%, transparent 40%);
+  pointer-events:none;
+}
+.events-ticker {
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet-deep));
+  overflow:hidden; height:44px; display:flex; align-items:center;
+  border-bottom:1px solid rgba(255,255,255,0.1);
+}
+.ticker-track {
+  display:flex;
+  animation:tickerScroll 24s linear infinite;
+  white-space:nowrap;
+}
+.ticker-track:hover { animation-play-state:paused; }
+@keyframes tickerScroll { 0%{transform:translateX(0)} 100%{transform:translateX(-50%)} }
+.ticker-item {
+  display:inline-flex; align-items:center; gap:10px;
+  padding:0 32px; font-size:12px; font-weight:500;
+  color:rgba(255,255,255,0.9); letter-spacing:0.3px;
+  border-right:1px solid rgba(255,255,255,0.1);
+  height:44px; text-decoration:none; transition:background 0.2s;
+}
+.ticker-item:hover { background:rgba(255,255,255,0.08); }
+.ticker-dot {
+  width:6px; height:6px; background:var(--fuchsia-light);
+  border-radius:50%; flex-shrink:0;
+  animation:blink 1.8s ease-in-out infinite;
+}
+@keyframes blink { 0%,100%{opacity:1} 50%{opacity:.3} }
+.ticker-price {
+  background:var(--fuchsia); color:white;
+  font-size:10px; font-weight:600;
+  padding:2px 8px; border-radius:20px;
+}
+.wrapper {
+  position:relative; z-index:1;
+  max-width:640px; margin:0 auto;
+  padding:68px 20px 60px;
+}
+.screen { display:none; }
+.screen.active { display:block; animation:fadeUp 0.55s ease forwards; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(16px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.brand-header { text-align:center; padding:20px 0 28px; }
+.brand-heart {
+  margin:0 auto 14px; display:block;
+  animation:floatHeart 3s ease-in-out infinite;
+  filter:drop-shadow(0 6px 20px rgba(233,30,140,0.35));
+}
+@keyframes floatHeart { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-6px)} }
+.brand-name {
+  font-family:'Playfair Display',serif; font-size:clamp(20px,4vw,26px);
+  font-weight:700; color:var(--noir); margin-bottom:3px;
+}
+.brand-sub {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:15px; color:var(--violet);
+}
+.intro-eyebrow {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--violet); font-weight:600; text-align:center;
+  margin-bottom:14px; opacity:0.8;
+}
+.intro-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(32px,6vw,50px); font-weight:700;
+  line-height:1.1; color:var(--noir); text-align:center; margin-bottom:10px;
+}
+.intro-title em { color:var(--violet); font-style:italic; }
+.intro-tagline {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:clamp(17px,3.5vw,22px); color:var(--fuchsia);
+  text-align:center; margin-bottom:24px; line-height:1.6;
+}
+.intro-body {
+  font-size:15px; line-height:1.9; color:var(--muted);
+  text-align:center; max-width:520px; margin:0 auto 28px;
+}
+.intro-stats {
+  display:flex; justify-content:center; gap:20px;
+  margin-bottom:32px; flex-wrap:wrap;
+}
+.stat-item {
+  text-align:center; background:var(--card);
+  border:1px solid var(--border); border-radius:12px;
+  padding:14px 20px; min-width:100px;
+}
+.stat-num {
+  font-family:'Playfair Display',serif; font-size:28px;
+  font-weight:700; color:var(--violet); line-height:1; margin-bottom:4px;
+}
+.stat-label { font-size:11px; color:var(--muted); letter-spacing:0.5px; }
+.btn-primary {
+  width:100%;
+  background:linear-gradient(135deg,var(--violet),var(--fuchsia));
+  color:white; border:none; padding:18px 32px;
+  border-radius:50px; font-family:'Jost',sans-serif;
+  font-size:15px; font-weight:600; letter-spacing:0.5px;
+  cursor:pointer; transition:all 0.25s;
+  box-shadow:0 8px 28px rgba(155,89,182,0.28);
+  display:block; text-align:center; text-decoration:none;
+}
+.btn-primary:hover { transform:translateY(-2px); box-shadow:0 14px 40px rgba(155,89,182,0.38); }
+.btn-back {
+  background:none; border:none; color:var(--muted);
+  font-family:'Jost',sans-serif; font-size:13px;
+  cursor:pointer; padding:10px 0; transition:color 0.2s;
+}
+.btn-back:hover { color:var(--violet); }
+.prog-wrap { margin-bottom:28px; }
+.prog-top { display:flex; justify-content:space-between; align-items:center; margin-bottom:8px; }
+.prog-label { font-size:10px; letter-spacing:2.5px; text-transform:uppercase; color:var(--violet); font-weight:600; }
+.prog-count { font-size:12px; color:var(--muted); font-weight:500; }
+.prog-bar { height:3px; background:rgba(155,89,182,0.12); border-radius:3px; overflow:hidden; }
+.prog-fill {
+  height:100%;
+  background:linear-gradient(90deg,var(--violet),var(--fuchsia));
+  border-radius:3px; transition:width 0.5s cubic-bezier(0.4,0,0.2,1);
+}
+.cat-tag {
+  display:inline-flex; align-items:center; gap:6px;
+  font-size:10px; letter-spacing:2px; text-transform:uppercase;
+  color:var(--violet); border:1px solid var(--border);
+  background:rgba(155,89,182,0.06); padding:5px 14px;
+  border-radius:20px; margin-bottom:18px;
+}
+.q-text {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(20px,3.8vw,27px); font-weight:600;
+  line-height:1.4; color:var(--noir); margin-bottom:28px;
+}
+.opts { display:flex; flex-direction:column; gap:10px; }
+.opt {
+  background:white; border:1.5px solid var(--border);
+  border-radius:14px; padding:14px 18px; cursor:pointer;
+  transition:all 0.18s; display:flex; gap:14px; align-items:flex-start;
+}
+.opt:hover { border-color:rgba(155,89,182,0.5); background:rgba(155,89,182,0.03); transform:translateX(3px); }
+.opt.sel { border-color:var(--violet); background:rgba(155,89,182,0.07); transform:translateX(3px); }
+.opt-radio {
+  width:20px; height:20px; border-radius:50%;
+  border:2px solid rgba(155,89,182,0.3); flex-shrink:0;
+  margin-top:1px; transition:all 0.18s;
+  display:flex; align-items:center; justify-content:center;
+}
+.opt.sel .opt-radio { background:var(--violet); border-color:var(--violet); }
+.opt.sel .opt-radio::after {
+  content:''; width:7px; height:7px;
+  background:white; border-radius:50%;
+}
+.opt-text { font-size:14px; line-height:1.65; color:var(--noir); padding-top:1px; }
+.q-nav { display:flex; gap:12px; margin-top:28px; align-items:center; }
+.btn-next-q {
+  flex:1;
+  background:linear-gradient(135deg,var(--violet),var(--fuchsia));
+  color:white; border:none; padding:16px 24px;
+  border-radius:50px; font-family:'Jost',sans-serif;
+  font-size:14px; font-weight:600; cursor:pointer; transition:all 0.2s;
+  opacity:0; pointer-events:none;
+  box-shadow:0 6px 24px rgba(155,89,182,0.25);
+}
+.btn-next-q.show { opacity:1; pointer-events:auto; animation:fadeUp 0.3s ease; }
+.btn-next-q:hover { transform:translateY(-2px); }
+.result-hero {
+  text-align:center; padding:8px 0 28px;
+  border-bottom:2px solid var(--border); margin-bottom:28px;
+}
+.result-emoji {
+  font-size:72px; display:block; margin:0 auto 16px;
+  filter:drop-shadow(0 4px 20px rgba(233,30,140,0.3));
+  animation:floatHeart 3s ease-in-out infinite;
+}
+.result-eyebrow {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--violet); font-weight:600; margin-bottom:10px;
+}
+.result-name {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(24px,4.5vw,36px); font-weight:700;
+  color:var(--noir); line-height:1.2; margin-bottom:8px;
+}
+.result-sub {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:20px; color:var(--fuchsia); margin-bottom:20px;
+}
+.result-desc {
+  font-size:15px; line-height:1.9; color:var(--muted);
+  max-width:520px; margin:0 auto;
+}
+.box {
+  background:white; border:1px solid var(--border);
+  border-radius:14px; padding:22px 24px;
+}
+.box p { font-size:15px; line-height:1.9; color:var(--noir); }
+.sec-title {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color:var(--violet); font-weight:600; padding-bottom:12px;
+  border-bottom:1px solid var(--border); margin-bottom:16px;
+}
+.res-section { margin-bottom:28px; }
+.cta-event {
+  background:linear-gradient(135deg,var(--violet-dark),var(--violet-deep));
+  border-radius:20px; padding:32px 28px; text-align:center;
+  margin:32px 0 20px; position:relative; overflow:hidden;
+}
+.cta-event::before {
+  content:''; position:absolute; inset:0;
+  background:radial-gradient(circle at 80% 20%,rgba(233,30,140,0.15) 0%,transparent 50%);
+  pointer-events:none;
+}
+.cta-event-eyebrow {
+  font-size:10px; letter-spacing:3px; text-transform:uppercase;
+  color:rgba(255,255,255,0.6); margin-bottom:12px; position:relative;
+}
+.cta-event-title {
+  font-family:'Playfair Display',serif;
+  font-size:clamp(24px,4vw,34px); font-weight:700;
+  color:white; line-height:1.2; margin-bottom:8px; position:relative;
+}
+.cta-event-title em { color:#E8C97A; font-style:italic; }
+.cta-event-text {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:16px; color:rgba(255,255,255,0.8);
+  line-height:1.7; margin-bottom:24px; position:relative;
+}
+.cta-details {
+  background:rgba(255,255,255,0.08);
+  border:1px solid rgba(255,255,255,0.15);
+  border-radius:14px; padding:16px 20px; margin-bottom:20px;
+  position:relative; text-align:left;
+}
+.cta-detail-row {
+  display:flex; align-items:center; gap:10px;
+  font-size:13px; color:rgba(255,255,255,0.85);
+  margin-bottom:8px; font-weight:500;
+}
+.cta-detail-row:last-child { margin-bottom:0; }
+.cta-btn {
+  display:block; width:100%;
+  background:linear-gradient(135deg,var(--fuchsia),#C2185B);
+  color:white; border:none; padding:18px 28px;
+  border-radius:50px; font-family:'Jost',sans-serif;
+  font-size:15px; font-weight:700; letter-spacing:0.5px;
+  cursor:pointer; transition:all 0.25s;
+  box-shadow:0 8px 28px rgba(233,30,140,0.35);
+  text-decoration:none; text-align:center; position:relative;
+}
+.cta-btn:hover { transform:translateY(-2px); box-shadow:0 14px 40px rgba(233,30,140,0.45); }
+.places-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:var(--fuchsia); color:white; font-size:11px;
+  font-weight:700; padding:6px 16px; border-radius:20px;
+  letter-spacing:0.3px; margin-bottom:16px; position:relative;
+}
+.lili-sig {
+  background:white; border:1px solid var(--border);
+  border-radius:16px; padding:24px; text-align:center; margin-bottom:20px;
+}
+.lili-sig p {
+  font-family:'Cormorant Garamond',serif; font-style:italic;
+  font-size:17px; line-height:1.9; color:var(--noir);
+}
+.footer-legal {
+  background:white; border:1px solid var(--border);
+  border-radius:16px; padding:18px 22px; text-align:center; margin-top:20px;
+}
+.footer-legal .brand-f {
+  font-family:'Playfair Display',serif; font-size:17px;
+  color:var(--violet); margin-bottom:10px;
+}
+.footer-legal-info { font-size:11px; color:var(--muted); line-height:2; margin-bottom:12px; }
+.footer-social { display:flex; gap:8px; justify-content:center; margin-bottom:10px; }
+.social-btn {
+  display:inline-flex; align-items:center; gap:6px;
+  padding:7px 16px; border-radius:50px; font-size:11px;
+  font-weight:600; text-decoration:none; transition:all 0.2s;
+  border:1px solid var(--border); color:var(--violet);
+  background:rgba(155,89,182,0.06);
+}
+.social-btn:hover { background:var(--violet); color:white; }
+.footer-copy { font-size:10px; color:rgba(138,122,138,0.6); line-height:1.6; }
+.sep { border:none; border-top:1px solid var(--border); margin:28px 0; }
+@media(max-width:480px){
+  .intro-stats { gap:12px; }
+  .stat-item { min-width:85px; }
+}
+</style>
+</head>
+<body>
+
+<div class="events-ticker">
+  <div class="ticker-track">
+    <a href="https://ypl.me/PWm" target="_blank" class="ticker-item">
+      <span class="ticker-dot"></span>
+      ✨ Le Grand Rendez-Vous des Cœurs Solitaires · Vannes · 6 juin 2026
+      <span class="ticker-price">Réserver →</span>
+    </a>
+    <a href="https://ypl.me/PWm" target="_blank" class="ticker-item">
+      <span class="ticker-dot"></span>
+      🏠 Maison Flow, Vannes · 300 places en journée · 150 en soirée · Une journée qui peut tout changer
+      <span class="ticker-price">Je réserve →</span>
+    </a>
+    <a href="https://ypl.me/PWm" target="_blank" class="ticker-item">
+      <span class="ticker-dot"></span>
+      ✨ Le Grand Rendez-Vous des Cœurs Solitaires · Vannes · 6 juin 2026
+      <span class="ticker-price">Réserver →</span>
+    </a>
+    <a href="https://ypl.me/PWm" target="_blank" class="ticker-item">
+      <span class="ticker-dot"></span>
+      🏠 Maison Flow, Vannes · 300 places en journée · 150 en soirée · Une journée qui peut tout changer
+      <span class="ticker-price">Je réserve →</span>
+    </a>
+  </div>
+</div>
+
+<div class="wrapper">
+
+
+<div class="screen active" id="s-garde">
+  <div style="text-align:center;padding:30px 0 20px;">
+    <svg width="80" height="72" viewBox="0 0 100 90" style="display:block;margin:0 auto 20px;filter:drop-shadow(0 8px 28px rgba(233,30,140,0.35));animation:floatHeart 3s ease-in-out infinite;">
+      <path d="M50 85C50 85 5 55 5 28C5 14 16 5 28 5C36 5 44 9 50 16C56 9 64 5 72 5C84 5 95 14 95 28C95 55 50 85 50 85Z" fill="url(#hg0)"/>
+      <defs><linearGradient id="hg0" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#9B59B6"/><stop offset="100%" stop-color="#E91E8C"/></linearGradient></defs>
+    </svg>
+    <p style="font-size:10px;letter-spacing:3px;text-transform:uppercase;color:var(--violet);font-weight:600;margin-bottom:10px;">Les Cœurs Solitaires</p>
+    <h1 style="font-family:'Playfair Display',serif;font-size:clamp(38px,8vw,62px);font-weight:700;line-height:1.05;color:var(--noir);margin-bottom:14px;">Le Grand<br><em style="color:var(--violet);">Rendez-Vous</em></h1>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:clamp(19px,4vw,26px);color:var(--fuchsia);margin-bottom:6px;">Vannes · 6 juin 2026</p>
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--muted);margin-bottom:32px;">Maison Flow · Une journée qui peut tout changer</p>
+    <div style="background:linear-gradient(135deg,var(--violet-dark),var(--violet-deep));border-radius:20px;padding:24px 20px;margin-bottom:28px;position:relative;overflow:hidden;">
+      <div style="position:absolute;inset:0;background:radial-gradient(circle at 80% 20%,rgba(233,30,140,0.15) 0%,transparent 50%);pointer-events:none;"></div>
+      <div style="display:flex;justify-content:center;gap:24px;flex-wrap:wrap;position:relative;">
+        <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:white;line-height:1;">300</div><div style="font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:1px;margin-top:4px;">places journée</div></div>
+        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
+        <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#E8C97A;line-height:1;">150</div><div style="font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:1px;margin-top:4px;">places soirée</div></div>
+        <div style="width:1px;background:rgba(255,255,255,0.15);"></div>
+        <div style="text-align:center;"><div style="font-family:'Playfair Display',serif;font-size:34px;font-weight:700;color:#FF6BB5;line-height:1;">1</div><div style="font-size:11px;color:rgba(255,255,255,0.65);letter-spacing:1px;margin-top:4px;">journée</div></div>
+      </div>
+    </div>
+    <button class="btn-primary" id="btn-garde-quiz">Découvrir si je suis prêt(e) 🤍</button>
+    <hr style="border:none;border-top:1px solid var(--border);margin:28px 0;">
+    <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:15px;color:var(--muted);line-height:1.8;">« La rencontre mérite mieux qu’un algorithme. »<br><span style="font-size:13px;color:var(--violet);font-style:normal;font-weight:500;">Lili Karantez</span></p>
+  </div>
+</div>
+
+<div class="screen" id="s-intro">
+  <div class="brand-header">
+    <svg class="brand-heart" width="64" height="58" viewBox="0 0 100 90">
+      <path d="M50 85C50 85 5 55 5 28C5 14 16 5 28 5C36 5 44 9 50 16C56 9 64 5 72 5C84 5 95 14 95 28C95 55 50 85 50 85Z"
+        fill="url(#hg)" stroke="rgba(233,30,140,0.2)" stroke-width="1"/>
+      <defs>
+        <linearGradient id="hg" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stop-color="#9B59B6"/>
+          <stop offset="100%" stop-color="#E91E8C"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    <div class="brand-name">Lili Karantez</div>
+    <div class="brand-sub">Les Cœurs Solitaires</div>
+  </div>
+
+  <div class="intro-eyebrow">Le quiz du Grand Rendez-Vous</div>
+
+  <h1 class="intro-title">
+    Tu es prêt(e)<br><em>ou pas encore ?</em>
+  </h1>
+
+  <p class="intro-tagline">
+    10 questions pour le savoir.<br>Et peut-être pour décider.
+  </p>
+
+  <p class="intro-body">
+    Le 6 juin 2026, jusqu’à 300 célibataires se retrouvent à Maison Flow à Vannes pour une journée pensée différemment. Pas un speed dating. Pas un algorithme. Une vraie mise en scène de la rencontre, du matin jusqu’en soirée.<br><br>
+    Mais est-ce vraiment le bon moment pour toi ? Réponds instinctivement.
+  </p>
+
+  <div class="intro-stats">
+    <div class="stat-item">
+      <div class="stat-num">10</div>
+      <div class="stat-label">Questions</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">2’</div>
+      <div class="stat-label">Environ</div>
+    </div>
+    <div class="stat-item">
+      <div class="stat-num">300</div>
+      <div class="stat-label">Places journée</div>
+    </div>
+  </div>
+
+  <button class="btn-primary" id="btn-start-quiz">Découvrir si je suis prêt(e) 🤍</button>
+
+  <hr class="sep">
+  <p style="font-family:'Cormorant Garamond',serif;font-style:italic;font-size:16px;color:var(--muted);text-align:center;line-height:1.8;">
+    « La rencontre mérite mieux qu’un algorithme. »<br>
+    <span style="font-size:13px;color:var(--violet);font-style:normal;font-weight:500;">Lili Karantez</span>
+  </p>
+</div>
+
+<div class="screen" id="s-quiz">
+  <div class="prog-wrap">
+    <div class="prog-top">
+      <span class="prog-label" id="quiz-label">Question</span>
+      <span class="prog-count" id="quiz-count">1 / 10</span>
+    </div>
+    <div class="prog-bar"><div class="prog-fill" id="quiz-fill" style="width:0%"></div></div>
+  </div>
+  <div class="cat-tag" id="quiz-cat"></div>
+  <div class="q-text" id="quiz-q"></div>
+  <div class="opts" id="quiz-opts"></div>
+  <div class="q-nav">
+    <button class="btn-back" id="btn-back-quiz">← Retour</button>
+    <button class="btn-next-q" id="quiz-next-btn">Continuer →</button>
+  </div>
+</div>
+
+<div class="screen" id="s-result"></div>
+
+</div>
+
+<script>
+var quizCur = 0;
+var quizSel = null;
+var quizScore = 0;
+
+var QS = [
+  {
+    cat: "Ton quotidien",
+    q: "Un samedi soir seul(e), tu es plutôt …",
+    opts: [
+      {tx: "Dans mon canapé, bien au chaud, et c’est très bien comme ça.", pts: 0},
+      {tx: "À me dire qu’il manque quelqu’un en face de moi.", pts: 2},
+      {tx: "À chercher quelque chose à faire sans trop savoir quoi.", pts: 1}
+    ]
+  },
+  {
+    cat: "Ton rapport au désir",
+    q: "Quand quelqu’un t’attire, tu …",
+    opts: [
+      {tx: "Tu attends qu’il ou elle fasse le premier pas.", pts: 1},
+      {tx: "Tu trouves un prétexte pour t’approcher.", pts: 2},
+      {tx: "Tu remarques, tu souris, et tu passes à autre chose.", pts: 0}
+    ]
+  },
+  {
+    cat: "Ton ouverture aux autres",
+    q: "Ta dernière vraie conversation avec un inconnu, c’était …",
+    opts: [
+      {tx: "Il y a longtemps, tu ne sais plus trop.", pts: 0},
+      {tx: "Récemment, et ça t’a fait du bien.", pts: 2},
+      {tx: "Ça n’arrive jamais vraiment, tu restes dans ta bulle.", pts: 1}
+    ]
+  },
+  {
+    cat: "Ce qui te freine",
+    q: "Ce qui te freine le plus, c’est …",
+    opts: [
+      {tx: "La peur d’être déçu(e) encore une fois.", pts: 1},
+      {tx: "Tu ne sais pas vraiment te mettre en valeur.", pts: 1},
+      {tx: "Tu n’as pas encore trouvé le bon cadre.", pts: 2}
+    ]
+  },
+  {
+    cat: "Ta projection",
+    q: "Un événement avec 150 célibataires choisis pour leur qualité humaine, tu te dis …",
+    opts: [
+      {tx: "Pourquoi pas, mais tu aurais besoin d’être rassuré(e).", pts: 1},
+      {tx: "C’est exactement ce que tu attendais.", pts: 2},
+      {tx: "Intéressant… mais est-ce que c’est vraiment pour toi ?", pts: 1}
+    ]
+  },
+  {
+    cat: "L’amour en ce moment",
+    q: "L’amour en ce moment dans ta vie, c’est …",
+    opts: [
+      {tx: "Un désir flou, quelque chose que tu as mis de côté.", pts: 1},
+      {tx: "Une priorité, tu en as besoin et tu le sais.", pts: 2},
+      {tx: "Un sujet que tu évites un peu, par protection.", pts: 0}
+    ]
+  },
+  {
+    cat: "Ce que tu veux vivre",
+    q: "Ce soir-là à Vannes, tu voudrais surtout …",
+    opts: [
+      {tx: "Rencontrer une personne qui change tout.", pts: 2},
+      {tx: "Passer une belle soirée et voir ce qui arrive.", pts: 2},
+      {tx: "Sentir que tu n’es pas le ou la seul(e) à chercher.", pts: 1}
+    ]
+  },
+  {
+    cat: "Ton rapport aux inconnus",
+    q: "Quand tu imagines te retrouver dans une salle avec des inconnus …",
+    opts: [
+      {tx: "Tu te sens vivant(e), tu aimes ça.", pts: 2},
+      {tx: "Tu as un peu le trac mais tu y vas quand même.", pts: 2},
+      {tx: "Ça te demande un effort, mais tu en es capable.", pts: 1}
+    ]
+  },
+  {
+    cat: "Prendre soin de toi",
+    q: "La dernière fois que tu as fait quelque chose vraiment pour toi, c’était …",
+    opts: [
+      {tx: "Récemment, tu prends soin de toi.", pts: 2},
+      {tx: "Il y a un moment, tu t’oublies un peu.", pts: 1},
+      {tx: "Tu ne sais pas vraiment ce que ça veut dire.", pts: 0}
+    ]
+  },
+  {
+    cat: "L’instant présent",
+    q: "Et là, maintenant, en faisant ce quiz …",
+    opts: [
+      {tx: "Tu te dis que c’est peut-être le signe qu’il te fallait.", pts: 2},
+      {tx: "Tu testes, sans te prendre la tête.", pts: 1},
+      {tx: "Tu cherches à te convaincre, ou à te déconvaincre.", pts: 1}
+    ]
+  }
+];
+
+var VERDICTS = [
+  {
+    min: 0, max: 7,
+    emoji: "🌙",
+    label: "Pas encore — mais peut-être plus près que tu ne crois.",
+    sub: "Tu portes quelque chose qui se prépare.",
+    desc: "L’amour n’est pas absent de ta vie, il est juste en pause. Tu te protèges, tu attends, tu observes. Et c’est tout à fait légitime. Mais parfois, le bon cadre fait toute la différence. Une soirée bien pensée, une ambiance bienveillante, des personnes choisies pour leur qualité humaine, et soudain l’élan revient.",
+    conseil: "Le Grand Rendez-Vous n’est pas un test. C’est une invitation. Venir, c’est juste dire oui à une belle soirée.",
+    cta_text: "Je laisse une chance au hasard →"
+  },
+  {
+    min: 8, max: 13,
+    emoji: "🌸",
+    label: "Tu es sur le bord du plongeoir.",
+    sub: "L’envie est là. Il manque juste le déclencheur.",
+    desc: "Tu veux quelque chose, tu le sais. Mais une petite voix hésite encore. Trop tôt ? Pas le bon endroit ? Peut-être que personne ne t’attendra. Ces questions sont normales. Elles t’appartiennent. Et pourtant, le 6 juin, 149 autres célibataires se poseront exactement les mêmes.",
+    conseil: "La rencontre ne se produit pas quand tout est parfait. Elle se produit quand tu décides d’être là.",
+    cta_text: "Je réserve ma place →"
+  },
+  {
+    min: 14, max: 20,
+    emoji: "✨",
+    label: "Tu es prêt(e). Vraiment.",
+    sub: "Tu n’attends que ça.",
+    desc: "Tu cherches, tu es ouvert(e), tu sais ce que tu veux. Tu n’as plus peur de la rencontre, tu as juste besoin du bon cadre. Le Grand Rendez-Vous a été pensé pour toi : une soirée avec de l’intention, de la profondeur, et des personnes qui ont fait la même démarche que toi.",
+    conseil: "Les places sont limitées. Et les personnes comme toi, celles qui arrivent vraiment prêtes, sont exactement celles que les autres cherchent.",
+    cta_text: "Je prends ma place maintenant →"
+  }
+];
+
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(function(s){
+    s.classList.remove('active');
+    s.style.display = 'none';
+  });
+  var el = document.getElementById(id);
+  if (!el) return;
+  el.style.display = 'block';
+  setTimeout(function(){ el.classList.add('active'); }, 10);
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+
+function renderQuiz() {
+  var q = QS[quizCur];
+  var total = QS.length;
+  document.getElementById('quiz-count').textContent = (quizCur + 1) + ' / ' + total;
+  document.getElementById('quiz-fill').style.width = ((quizCur / total) * 100) + '%';
+  document.getElementById('quiz-label').textContent = q.cat;
+  document.getElementById('quiz-cat').textContent = q.cat;
+  document.getElementById('quiz-q').textContent = q.q;
+
+  var html = '';
+  q.opts.forEach(function(o, i){
+    html += '<div class="opt" data-pts="' + o.pts + '">' +
+      '<div class="opt-radio"></div>' +
+      '<div class="opt-text">' + o.tx + '</div>' +
+      '</div>';
+  });
+  document.getElementById('quiz-opts').innerHTML = html;
+
+  quizSel = null;
+  var btn = document.getElementById('quiz-next-btn');
+  btn.classList.remove('show');
+  btn.textContent = (quizCur === QS.length - 1) ? 'Découvrir mon verdict 🤍' : 'Continuer →';
+
+  document.querySelectorAll('#quiz-opts .opt').forEach(function(el){
+    el.addEventListener('click', function(){
+      document.querySelectorAll('#quiz-opts .opt').forEach(function(o){ o.classList.remove('sel'); });
+      el.classList.add('sel');
+      quizSel = parseInt(el.getAttribute('data-pts'));
+      document.getElementById('quiz-next-btn').classList.add('show');
+    });
+  });
+}
+
+function nextQuiz() {
+  if (quizSel === null) return;
+  quizScore += quizSel;
+  quizCur++;
+  if (quizCur < QS.length) {
+    renderQuiz();
+  } else {
+    showResult();
+  }
+}
+
+function backQuiz() {
+  if (quizCur === 0) {
+    showScreen('s-intro');
+    return;
+  }
+  quizCur--;
+  renderQuiz();
+}
+
+function getVerdict() {
+  for (var i = 0; i < VERDICTS.length; i++) {
+    if (quizScore >= VERDICTS[i].min && quizScore <= VERDICTS[i].max) return VERDICTS[i];
+  }
+  return VERDICTS[VERDICTS.length - 1];
+}
+
+function showResult() {
+  var v = getVerdict();
+  var el = document.getElementById('s-result');
+
+  el.innerHTML =
+    '<div class="result-hero">' +
+    '<span class="result-emoji">' + v.emoji + '</span>' +
+    '<div class="result-eyebrow">Ton verdict</div>' +
+    '<div class="result-name">' + v.label + '</div>' +
+    '<div class="result-sub">' + v.sub + '</div>' +
+    '<p class="result-desc">' + v.desc + '</p>' +
+    '</div>' +
+
+    '<div class="res-section">' +
+    '<div class="sec-title">Ce que Lili te dit</div>' +
+    '<div class="box" style="background:rgba(155,89,182,0.05);border-color:rgba(155,89,182,0.25);">' +
+    '<p style="font-family:&apos;Cormorant Garamond&apos;,serif;font-style:italic;font-size:17px;line-height:1.85;color:var(--noir);">' + v.conseil + '</p>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="cta-event">' +
+    '<div class="cta-event-eyebrow">✨ Les Cœurs Solitaires · Grand Rendez-Vous</div>' +
+    '<div class="cta-event-title">Le Grand Rendez-Vous<br><em>des Cœurs Solitaires</em></div>' +
+    '<p class="cta-event-text">La rencontre mérite un cadre, une intention et une mise en scène subtile.</p>' +
+    '<div class="cta-details">' +
+    '<div class="cta-detail-row">📍 Maison Flow · Vannes, Morbihan</div>' +
+    '<div class="cta-detail-row">📅 Samedi 6 juin 2026 · 10h/18h\u00a0: nombreux ateliers de rencontre avec près de 200 célibataires, et présence de professionnels du bien-être relationnel</div>' +
+    '<div class="cta-detail-row">👥 Soirée ludique dès 19h30 avec 150 célibataires triés sur le volet avec un cocktail dinatoire</div>' +
+    '<div class="cta-detail-row">💌 Mise en relation personnalisée par Lili</div>' +
+    '</div>' +
+    '<div class="places-badge">🔥 Places limitées · Premier arrivé, premier servi</div><br>' +
+    '<a href="https://ypl.me/PWm" target="_blank" class="cta-btn">' + v.cta_text + '</a>' +
+    '<p style="font-size:11px;color:rgba(255,255,255,0.5);margin-top:14px;">Questions ? lilikarantez@gmail.com</p>' +
+    '</div>' +
+
+
+    '<div class="res-section">' +
+    '<div class="sec-title">Et si tu passais sur scène ?</div>' +
+    '<div class="box" style="border-color:rgba(0,188,212,0.3);background:rgba(0,188,212,0.04);">' +
+    '<p style="font-size:13px;letter-spacing:2px;text-transform:uppercase;color:#00838F;font-weight:600;margin-bottom:10px;">Pitch Dating · Le Grand Rendez-Vous</p>' +
+    '<p style="font-size:15px;line-height:1.9;color:var(--noir);margin-bottom:16px;">Le 6 juin, Lili proposera une scène ouverte : 2 minutes pour te présenter en répondant aux questions de l’animateur. Ce sera juste toi et ta personnalité. Quelques candidats seront sélectionnés. Alors, envie d’être acteur de ta vie ?</p>' +
+    '<div id="pitch-form-wrap">' +
+    '<button id="btn-show-pitch" style="display:inline-block;background:linear-gradient(135deg,#00BCD4,#00838F);color:white;padding:12px 24px;border-radius:50px;font-family:Jost,sans-serif;font-size:13px;font-weight:600;border:none;cursor:pointer;letter-spacing:0.5px;">Je candidate pour le Pitch Dating →</button>' +
+    '<div id="pitch-form" style="display:none;margin-top:16px;">' +
+    '<input id="pitch-prenom" type="text" placeholder="Ton prénom *" style="width:100%;background:white;border:1.5px solid rgba(155,89,182,0.2);border-radius:12px;padding:13px 16px;font-family:Jost,sans-serif;font-size:14px;color:#1A1A1A;outline:none;box-sizing:border-box;margin-bottom:10px;">' +
+    '<input id="pitch-email" type="email" placeholder="Ton email *" style="width:100%;background:white;border:1.5px solid rgba(155,89,182,0.2);border-radius:12px;padding:13px 16px;font-family:Jost,sans-serif;font-size:14px;color:#1A1A1A;outline:none;box-sizing:border-box;margin-bottom:10px;">' +
+    '<textarea id="pitch-mot" placeholder="En 2 phrases : qui tu es et ce que tu cherches vraiment (optionnel)" rows="3" style="width:100%;background:white;border:1.5px solid rgba(155,89,182,0.2);border-radius:12px;padding:13px 16px;font-family:Jost,sans-serif;font-size:14px;color:#1A1A1A;outline:none;box-sizing:border-box;resize:vertical;margin-bottom:10px;"></textarea>' +
+    '<div id="pitch-error" style="color:#D32F2F;font-size:13px;margin-bottom:8px;display:none;">Merci de remplir prénom et email.</div>' +
+    '<button id="btn-send-pitch" style="width:100%;background:linear-gradient(135deg,#00BCD4,#00838F);color:white;padding:14px 24px;border-radius:50px;font-family:Jost,sans-serif;font-size:14px;font-weight:600;border:none;cursor:pointer;">Envoyer ma candidature →</button>' +
+    '<div id="pitch-ok" style="display:none;margin-top:12px;padding:14px;background:rgba(0,188,212,0.08);border:1px solid rgba(0,188,212,0.3);border-radius:12px;font-size:14px;color:#00838F;text-align:center;">Candidature reçue ✔️ Lili te contactera avant le 6 juin.</div>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="res-section">' +
+    '<div class="sec-title">Reste dans la boucle</div>' +
+    '<div class="box">' +
+    '<p style="font-size:15px;line-height:1.85;color:var(--noir);margin-bottom:16px;">Reçois les invitations aux prochains événements, les actualités des Cœurs Solitaires et les coulisses du Grand Rendez-Vous.</p>' +
+    '<div id="nl-form-wrap">' +
+    '<input id="nl-prenom" type="text" placeholder="Ton prénom *" style="width:100%;background:var(--cream);border:1.5px solid rgba(155,89,182,0.2);border-radius:12px;padding:13px 16px;font-family:Jost,sans-serif;font-size:14px;color:#1A1A1A;outline:none;box-sizing:border-box;margin-bottom:10px;">' +
+    '<input id="nl-email" type="email" placeholder="Ton email *" style="width:100%;background:var(--cream);border:1.5px solid rgba(155,89,182,0.2);border-radius:12px;padding:13px 16px;font-family:Jost,sans-serif;font-size:14px;color:#1A1A1A;outline:none;box-sizing:border-box;margin-bottom:12px;">' +
+    '<label style="display:flex;align-items:flex-start;gap:10px;background:rgba(155,89,182,0.04);border:1px solid rgba(155,89,182,0.15);border-radius:12px;padding:12px 14px;cursor:pointer;margin-bottom:12px;">' +
+    '<input type="checkbox" id="nl-rgpd" style="accent-color:var(--violet);width:16px;height:16px;flex-shrink:0;margin-top:2px;">' +
+    '<span style="font-size:12px;color:var(--muted);line-height:1.6;">J’accepte que mes données soient utilisées par <strong style="color:var(--noir);">Lili Karantez Cœurs Solitaires</strong> pour recevoir les invitations et actualités. Conformité RGPD · Données conservées 1 an max, jamais revendues. Droit de suppression : lilikarantez@gmail.com</span>' +
+    '</label>' +
+    '<div id="nl-error" style="color:#D32F2F;font-size:13px;margin-bottom:8px;display:none;">Merci de remplir tous les champs et d’accepter la politique RGPD.</div>' +
+    '<button id="btn-send-nl" style="width:100%;background:linear-gradient(135deg,var(--violet),var(--fuchsia));color:white;padding:15px 24px;border-radius:50px;font-family:Jost,sans-serif;font-size:14px;font-weight:600;border:none;cursor:pointer;box-shadow:0 6px 20px rgba(155,89,182,0.25);">Je m’inscris à la newsletter 🤍</button>' +
+    '<div id="nl-ok" style="display:none;margin-top:12px;padding:14px;background:rgba(155,89,182,0.07);border:1px solid rgba(155,89,182,0.25);border-radius:12px;font-size:14px;color:var(--violet);text-align:center;">Inscription confirmée ✔ Bienvenue dans la communauté !</div>' +
+    '</div>' +
+    '</div>' +
+    '</div>' +
+
+    '<div class="lili-sig">' +
+    '<p>Merci d’avoir pris le temps de jouer le jeu. Quelle que soit ta réponse aujourd’hui, le plus important, c’est d’oser. Le 6 juin, je serai là.<br><br>' +
+    '<strong>Avec toute ma bienveillance,</strong><br><em>Lili Karantez 🤍</em></p>' +
+    '</div>' +
+
+    '<div class="footer-legal">' +
+    '<div class="brand-f">Les Cœurs Solitaires</div>' +
+    '<div class="footer-legal-info">' +
+    '🤍 Lili Karantez · Auteure · Éditrice · Créatrice d’expériences relationnelles<br>' +
+    '📍 Centre des Affaires Lorient La Base · 1 rue Étienne d’Orves, 56100 Lorient<br>' +
+    '✉️ lilikarantez@gmail.com' +
+    '</div>' +
+    '<div class="footer-social">' +
+    '<a href="https://www.facebook.com/lili.karantez.3" target="_blank" class="social-btn">Facebook</a>' +
+    '<a href="https://www.instagram.com/lilikarantez/" target="_blank" class="social-btn">Instagram</a>' +
+    '</div>' +
+    '<div class="footer-copy">© 2026 Lili Karantez · Tous droits réservés</div>' +
+    '<div style="margin-top:14px;"><button style="background:none;border:none;color:var(--muted);font-size:13px;cursor:pointer;text-decoration:underline;font-family:Jost,sans-serif;" id="btn-retry">Recommencer le quiz</button></div>' +
+    '</div>';
+
+  document.getElementById('btn-retry').addEventListener('click', function(){
+    quizCur = 0; quizScore = 0; quizSel = null;
+    showScreen('s-intro');
+  });
+
+  showScreen('s-result');
+}
+
+document.getElementById('btn-start-quiz').addEventListener('click', function(){
+  quizCur = 0; quizScore = 0; quizSel = null;
+  showScreen('s-quiz');
+  renderQuiz();
+});
+
+document.getElementById('btn-back-quiz').addEventListener('click', backQuiz);
+document.getElementById('quiz-next-btn').addEventListener('click', nextQuiz);
+
+// Page de garde
+document.getElementById('btn-garde-quiz').addEventListener('click', function(){
+  quizCur = 0; quizScore = 0; quizSel = null;
+  showScreen('s-intro');
+});
+
+// Pitch Dating (event delegation car injecte dans innerHTML)
+document.addEventListener('click', function(e) {
+  if (!e.target) return;
+  if (e.target.id === 'btn-show-pitch') {
+    var f = document.getElementById('pitch-form');
+    if (f) { f.style.display = 'block'; e.target.style.display = 'none'; }
+  }
+  if (e.target.id === 'btn-send-pitch') {
+    var prenom = (document.getElementById('pitch-prenom')||{value:''}).value.trim();
+    var email = (document.getElementById('pitch-email')||{value:''}).value.trim();
+    var mot = (document.getElementById('pitch-mot')||{value:''}).value.trim();
+    var err = document.getElementById('pitch-error');
+    if (!prenom || !email || email.indexOf('@') < 0) { if(err) err.style.display='block'; return; }
+    if(err) err.style.display='none';
+    e.target.textContent = 'Envoi…'; e.target.disabled = true;
+    var fd = new FormData();
+    fd.append('access_key','d42b8d9d-a52c-4888-a489-5dd59b1b0f5b');
+    fd.append('subject','Candidature Pitch Dating · Grand Rendez-Vous 6 juin');
+    fd.append('prenom', prenom); fd.append('email', email);
+    fd.append('message', mot||'(aucun message)');
+    fetch('https://api.web3forms.com/submit',{method:'POST',body:fd})
+      .then(function(){ var ok=document.getElementById('pitch-ok'); var form=document.getElementById('pitch-form'); if(ok) ok.style.display='block'; if(form) form.style.display='none'; })
+      .catch(function(){ var ok=document.getElementById('pitch-ok'); if(ok) ok.style.display='block'; });
+  }
+  // Newsletter
+  if (e.target.id === 'btn-send-nl') {
+    var prenom = (document.getElementById('nl-prenom')||{value:''}).value.trim();
+    var email = (document.getElementById('nl-email')||{value:''}).value.trim();
+    var rgpd = document.getElementById('nl-rgpd') && document.getElementById('nl-rgpd').checked;
+    var err = document.getElementById('nl-error');
+    if (!prenom || !email || email.indexOf('@')<0 || !rgpd) { if(err) err.style.display='block'; return; }
+    if(err) err.style.display='none';
+    e.target.textContent = 'Inscription…'; e.target.disabled = true;
+    var fd = new FormData();
+    fd.append('access_key','d42b8d9d-a52c-4888-a489-5dd59b1b0f5b');
+    fd.append('subject','Newsletter Cœurs Solitaires · Inscription');
+    fd.append('prenom',prenom); fd.append('email',email);
+    fd.append('source','Quiz Grand Rendez-Vous');
+    fetch('https://api.web3forms.com/submit',{method:'POST',body:fd})
+      .then(function(){ var ok=document.getElementById('nl-ok'); var wrap=document.getElementById('nl-form-wrap'); if(ok) ok.style.display='block'; if(wrap) wrap.style.display='none'; })
+      .catch(function(){ var ok=document.getElementById('nl-ok'); if(ok) ok.style.display='block'; });
+  }
+});
+</script>
+</body>
+</html>
